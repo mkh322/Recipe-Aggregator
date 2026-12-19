@@ -1,0 +1,82 @@
+{
+  "table_counts": {
+    "Ingredients": 39,
+    "RecipeIngredients": 49,
+    "RecipeSteps": 25,
+    "RecipeTags": 33,
+    "Recipes": 8,
+    "Reviews": 9,
+    "ShoppingListItems": 13,
+    "ShoppingListRecipes": 6,
+    "ShoppingLists": 3,
+    "Tags": 25,
+    "Units": 8,
+    "UserFavorites": 16,
+    "UserPantry": 26,
+    "Users": 8
+  },
+  "unresolved_favorites": [
+    {
+      "user_id": 2,
+      "recipe_name": "Оливье праздничный",
+      "source_row": 3
+    },
+    {
+      "user_id": 6,
+      "recipe_name": "Овсяноблин с сыром",
+      "source_row": 7
+    }
+  ],
+  "rating_differences": [
+    {
+      "recipe_id": 1,
+      "recipe_name": "Борщ классический",
+      "source_average": 4.9,
+      "review_count": 2,
+      "calculated_average": 5.0
+    },
+    {
+      "recipe_id": 2,
+      "recipe_name": "Паста Карбонара",
+      "source_average": 4.8,
+      "review_count": 2,
+      "calculated_average": 4.5
+    },
+    {
+      "recipe_id": 3,
+      "recipe_name": "Сырники из творога",
+      "source_average": 4.7,
+      "review_count": 1,
+      "calculated_average": 5.0
+    },
+    {
+      "recipe_id": 4,
+      "recipe_name": "Салат Цезарь с курицей",
+      "source_average": 4.6,
+      "review_count": 1,
+      "calculated_average": 4.0
+    },
+    {
+      "recipe_id": 5,
+      "recipe_name": "Тыквенный крем-суп",
+      "source_average": 4.9,
+      "review_count": 1,
+      "calculated_average": 5.0
+    },
+    {
+      "recipe_id": 6,
+      "recipe_name": "Шарлотка с яблоками",
+      "source_average": 4.8,
+      "review_count": 1,
+      "calculated_average": 5.0
+    },
+    {
+      "recipe_id": 7,
+      "recipe_name": "Греческий салат",
+      "source_average": 4.7,
+      "review_count": 0,
+      "calculated_average": null
+    }
+  ],
+  "ingredients_without_category": 4
+}
