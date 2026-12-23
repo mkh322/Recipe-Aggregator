@@ -1,6 +1,7 @@
 from pathlib import Path
 from contextlib import asynccontextmanager
 import logging
+import os
 from logging.handlers import RotatingFileHandler
 from fastapi import FastAPI, Request, UploadFile, File, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,7 +10,7 @@ from fastapi.responses import FileResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from .database import get_db, ROOT
-from .auth import get_current_user
+from .auth import get_current_user, IS_PRODUCTION
 import uuid
 from .routers import users, recipes, shopping, profile, admin
 
@@ -29,7 +30,26 @@ async def lifespan(app: FastAPI):
     logger.info("Приложение остановлено")
 
 app=FastAPI(title="RecipeAggregator API",version="1.0.0",description="REST API агрегатора рецептов и списков покупок",lifespan=lifespan)
-app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+
+DEFAULT_LOCAL_ORIGINS = [
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+]
+
+
+def get_allowed_origins():
+    raw_origins = os.getenv("RECIPE_ALLOWED_ORIGINS") or os.getenv("CORS_ORIGINS")
+    if raw_origins:
+        origins = [origin.strip().rstrip("/") for origin in raw_origins.split(",") if origin.strip()]
+        if "*" in origins:
+            raise RuntimeError("Wildcard CORS origins are not allowed")
+        return origins
+    return [] if IS_PRODUCTION else DEFAULT_LOCAL_ORIGINS
+
+
+app.add_middleware(CORSMiddleware,allow_origins=get_allowed_origins(),allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
 for r in (users.router,recipes.router,shopping.router,profile.router,admin.router):app.include_router(r)
 
 @app.exception_handler(RequestValidationError)
@@ -64,6 +84,20 @@ async def upload_image(file: UploadFile = File(...), user=Depends(get_current_us
     (uploads / filename).write_bytes(content)
     logger.info("Пользователь %s загрузил изображение %s", user["UserID"], filename)
     return {"url": "/static/uploads/" + filename}
+
+
+API_NOT_FOUND_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]
+
+
+@app.api_route("/api", methods=API_NOT_FOUND_METHODS)
+def api_root_not_found():
+    return JSONResponse(status_code=404, content={"detail": "API route not found"})
+
+
+@app.api_route("/api/{path:path}", methods=API_NOT_FOUND_METHODS)
+def api_not_found(path: str):
+    return JSONResponse(status_code=404, content={"detail": "API route not found"})
+
 
 frontend=ROOT/"frontend"
 app.mount("/static",StaticFiles(directory=frontend),name="static")
