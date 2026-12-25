@@ -9,12 +9,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from .database import get_db, ROOT
+from .database import get_db, ROOT, UPLOADS_DIR, LOGS_DIR
 from .auth import get_current_user, IS_PRODUCTION
 import uuid
 from .routers import users, recipes, shopping, profile, admin
 
-log_dir=ROOT/"logs";log_dir.mkdir(exist_ok=True)
+log_dir=LOGS_DIR;log_dir.mkdir(parents=True, exist_ok=True)
 handler=RotatingFileHandler(log_dir/"module.log",maxBytes=5*1024*1024,backupCount=3,encoding="utf-8")
 logging.basicConfig(level=logging.INFO,format="%(asctime)s.%(msecs)03d | %(levelname)s | %(name)s | %(message)s",datefmt="%Y-%m-%d %H:%M:%S",handlers=[handler])
 logger=logging.getLogger("RecipeAggregator")
@@ -78,8 +78,8 @@ async def upload_image(file: UploadFile = File(...), user=Depends(get_current_us
     ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif"}.get(file.content_type)
     if not ext:
         raise HTTPException(400, "Поддерживаются JPG, PNG, WEBP и GIF")
-    uploads = ROOT / "frontend" / "uploads"
-    uploads.mkdir(exist_ok=True)
+    uploads = UPLOADS_DIR
+    uploads.mkdir(parents=True, exist_ok=True)
     filename = uuid.uuid4().hex + ext
     (uploads / filename).write_bytes(content)
     logger.info("Пользователь %s загрузил изображение %s", user["UserID"], filename)
@@ -100,6 +100,7 @@ def api_not_found(path: str):
 
 
 frontend=ROOT/"frontend"
+app.mount("/static/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
 app.mount("/static",StaticFiles(directory=frontend),name="static")
 @app.get("/{path:path}")
 def web(path:str):
